@@ -34,7 +34,10 @@ jobs:
             curl -fsS http://localhost:8080/healthz && break
             sleep 0.5
           done
-          curl -fsS -X POST http://localhost:8080/api/links \
+          INBOX=$(curl -fsS -X POST http://localhost:8080/api/inboxes)
+          echo "$INBOX" | grep -q '"ingestUrl"'
+          ID=$(echo "$INBOX" | sed -E 's/.*"id":"([^"]+)".*/\1/')
+          curl -fsS -X POST "http://localhost:8080/in/$ID/ci" \
             -H 'content-type: application/json' \
-            -d '{"url":"https://example.com"}' | grep -q '"slug"'
+            -d '{"from":"ci"}' | grep -q '"ok":true'
           docker stop prinde
